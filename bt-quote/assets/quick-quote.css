@@ -462,6 +462,14 @@
 .bt-field textarea { resize: vertical; min-height: 80px; }
 .bt-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 460px) { .bt-field-row { grid-template-columns: 1fr; } }
+.bt-art-note {
+  padding: 11px 13px; background: #f6f5fb;
+  border-left: 3px solid #e535ab; border-radius: 0 6px 6px 0;
+  font-family: Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13.5px; line-height: 1.5; color: #4e4d8c;
+}
+.bt-art-note strong { color: #27267e; }
+.bt-art-note a { color: #e535ab; font-weight: 700; }
 .bt-modal-footer { padding: 0 22px 18px; display: flex; gap: 10px; flex-wrap: wrap; }
 .bt-submit-btn {
   flex: 1; background: #e535ab; color: #fff;

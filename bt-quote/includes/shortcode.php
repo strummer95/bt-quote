@@ -210,6 +210,14 @@ function btq_quick_quote_shortcode($atts = array()) {
         <label>Message / Notes</label>
         <textarea id="btFMsg" placeholder="Tell us about your design, colors, deadline, or any questions&hellip;"></textarea>
       </div>
+      <!-- Not having artwork to hand is a common reason a quote never gets
+           sent at all. Say so here, where someone is deciding whether they
+           are ready, rather than letting them close the form and forget. -->
+      <div class="bt-art-note">
+        <strong>No artwork yet?</strong> Send your logo or design to
+        <a href="mailto:orders@boomerts.com">orders@boomerts.com</a> whenever it is ready &mdash;
+        we will get your quote started without it.
+      </div>
     </div>
     <div class="bt-modal-footer" id="btModalFooter">
       <button type="button" class="bt-cancel-btn" onclick="btCloseModal()">Cancel</button>
