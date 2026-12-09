@@ -4,7 +4,7 @@ Boomer T's Quick Quote tool. A public quoting form at `/quote/` plus a `boomerts
 endpoint that other BT plugins call. It is the **single pricing engine** for the shop.
 
 - Live: boomerts.com/quote/ via `[bt_quick_quote]`
-- Current version: **0.4.1**. Constant `BTQ_VERSION`, function prefix `btq_`.
+- Current version: **0.4.3**. Constant `BTQ_VERSION`, function prefix `btq_`.
 - Repo: `strummer95/bt-quote`
 
 ## Environment

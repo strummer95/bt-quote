@@ -337,6 +337,16 @@
   transform: translateY(-1px);
 }
 .bt-tool .order-btn button:active { transform: translateY(0); }
+/* The note under the order button sits on the navy results panel, so it is
+   light on dark - the modal's .bt-art-note is dark on light and cannot be
+   reused here. */
+.bt-tool .order-btn .bt-order-note {
+  margin-top: 7px;
+  font-family: Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13px; font-weight: 600; line-height: 1.45;
+  color: rgba(255,255,255,0.8);
+  text-align: center;
+}
 .bt-tool .tbl-wrap { display: flex; flex-direction: column; }
 .bt-tool .tbl-scroll {
   overflow-y: auto;

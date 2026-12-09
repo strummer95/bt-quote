@@ -145,6 +145,13 @@ function btq_quick_quote_shortcode($atts = array()) {
         </div>
         <div class="order-btn">
           <button type="button" onclick="btOpenModal()">Let's Get Started On Your Order!</button>
+          <!-- Artwork is the thing people assume they must have in hand before
+               they are allowed to ask for a price, so they put the whole quote
+               off until a file is ready. Say otherwise at the button, which is
+               where that decision actually gets made. -->
+          <div class="bt-order-note">
+            Have artwork for us? No need to send it now &mdash; we&rsquo;ll request it by email.
+          </div>
         </div>
       </div>
     </div>
@@ -210,13 +217,12 @@ function btq_quick_quote_shortcode($atts = array()) {
         <label>Message / Notes</label>
         <textarea id="btFMsg" placeholder="Tell us about your design, colors, deadline, or any questions&hellip;"></textarea>
       </div>
-      <!-- Not having artwork to hand is a common reason a quote never gets
-           sent at all. Say so here, where someone is deciding whether they
-           are ready, rather than letting them close the form and forget. -->
+      <!-- Same promise as the note at the order button, so the two cannot
+           contradict each other: we come to them for artwork, they do not
+           have to go and send it anywhere. -->
       <div class="bt-art-note">
-        <strong>No artwork yet?</strong> Send your logo or design to
-        <a href="mailto:orders@boomerts.com">orders@boomerts.com</a> whenever it is ready &mdash;
-        we will get your quote started without it.
+        <strong>Have artwork?</strong> Nothing to attach here &mdash; we will email you
+        to request your logo or design.
       </div>
     </div>
     <div class="bt-modal-footer" id="btModalFooter">
