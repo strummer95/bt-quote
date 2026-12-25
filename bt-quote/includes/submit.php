@@ -25,6 +25,20 @@ function btq_rest_quote(WP_REST_Request $request) {
     $org   = sanitize_text_field(isset($params['your-organization']) ? $params['your-organization'] : '');
     $phone = sanitize_text_field(isset($params['your-phone']) ? $params['your-phone'] : '');
 
+    // Same two fields the form requires; without them nobody can be answered.
+    if ($name === '' || !is_email($email)) {
+        return new WP_Error('missing_contact', 'Please enter your name and a valid email address.', array('status' => 400));
+    }
+
+    // This route is public and every call sends mail, so cap sends per address.
+    $key  = 'btq_sends_' . md5(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '');
+    $hits = array_filter((array) get_transient($key), function ($t) { return $t > time() - HOUR_IN_SECONDS; });
+    if (count($hits) >= 20) {
+        return new WP_Error('too_many', 'Too many requests from your connection. Please call us, or try again later.', array('status' => 429));
+    }
+    $hits[] = time();
+    set_transient($key, array_values($hits), HOUR_IN_SECONDS);
+
     $to      = btq_quote_email();
     $subject = 'New Quote Request from Website Pricing Tool:';
 
@@ -50,7 +64,7 @@ function btq_rest_quote(WP_REST_Request $request) {
     $body .= '</div>';
 
     $headers = array('Content-Type: text/html; charset=UTF-8');
-    if ($email !== '') $headers[] = 'Reply-To: ' . $email;
+    $headers[] = 'Reply-To: ' . $email;
 
     $sent = wp_mail($to, $subject, $body, $headers);
 
