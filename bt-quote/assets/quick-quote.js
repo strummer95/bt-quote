@@ -648,7 +648,10 @@
           g('btModalFooter').style.display = 'none';
           g('btModalSuccess').classList.add('show');
         } else {
-          alert('Something went wrong sending your request. Please try again, or call us directly.');
+          var code = res.body && res.body.code;
+          alert(code === 'missing_contact' || code === 'too_many'
+            ? res.body.message
+            : 'Something went wrong sending your request. Please try again, or call us directly.');
           btn.disabled = false;
           btn.textContent = 'Send My Quote Request \u2192';
         }
