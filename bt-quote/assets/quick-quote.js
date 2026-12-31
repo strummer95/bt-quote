@@ -94,6 +94,9 @@
   var curQ = 12, curL = 1, curG = 'g5000', curRetail = '';
   var curTot = 0, curPerShirt = 0, curDiscPct = 0, curQuote = false;
   var debounceTimer = null, lastFetch = '';
+  // pricedKey is the selection the figures on screen belong to; fetchSeq lets a
+  // slow reply to an earlier selection be ignored.
+  var pricedKey = '', fetchSeq = 0;
   var hadParams = false;
 
   function fmt(n) { return '$' + parseFloat(n).toFixed(2); }
@@ -465,13 +468,38 @@
     btCalc();
   };
 
-  function btFetch() {
-    var customRetail = curG === 'custom'
+  function customRetailValue() {
+    return curG === 'custom'
       ? (parseFloat((g('btCustomPrice') || {}).value || 0) || 0)
       : 0;
-    var key = curMethod + '|' + curEmbType + '|' + curQ + '|' + curG + '|' + curL + '|' + customRetail;
+  }
+
+  function priceKey() {
+    return curMethod + '|' + curEmbType + '|' + curQ + '|' + curG + '|' + curL + '|' + customRetailValue();
+  }
+
+  /** No price for this selection: blank the figures instead of leaving old ones. */
+  function priceFailed() {
+    lastFetch = ''; // so the same selection can be asked for again
+    pricedKey = '';
+    var ps = g('btPriceSide');
+    if (ps) ps.classList.remove('loading');
+    g('btDlr').textContent = '\u2014';
+    g('btCts').textContent = '';
+    g('btDiscount').style.display = 'none';
+    g('btSQty').textContent = curQ + (curQ === 1 ? ' pc' : ' pcs');
+    g('btSTotal').textContent = '\u2014';
+    g('btTotalLbl').textContent = 'Total';
+    g('btBTotal').textContent = '\u2014';
+    g('btTbody').innerHTML = '';
+  }
+
+  function btFetch() {
+    var customRetail = customRetailValue();
+    var key = priceKey();
     if (key === lastFetch) return;
     lastFetch = key;
+    var seq = ++fetchSeq;
 
     var ps = g('btPriceSide');
     if (ps) ps.classList.add('loading');
@@ -493,7 +521,11 @@
     fetch(API_BASE + '/price', { method: 'POST', body: fd })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || d.error || d.code) { if (ps) ps.classList.remove('loading'); return; }
+        if (seq !== fetchSeq) return;
+        // Selection moved on without a new request yet: ask for the new one.
+        if (key !== priceKey()) { lastFetch = ''; btFetch(); return; }
+        if (!d || d.error || d.code) { priceFailed(); return; }
+        pricedKey = key;
 
         curQuote = (d.quote === true);
 
@@ -559,7 +591,7 @@
         });
         syncTableHeight();
       })
-      .catch(function () { if (ps) ps.classList.remove('loading'); });
+      .catch(function () { if (seq === fetchSeq) priceFailed(); });
   }
 
   function syncTableHeight() {
@@ -580,7 +612,9 @@
       chips += '<span class="bt-sum-chip">' + curL + ' Location' + (curL > 1 ? 's' : '') + '</span>';
     }
     chips += '<span class="bt-sum-chip">' + gmtLabel() + '</span>';
-    if (curQuote) {
+    if (pricedKey !== priceKey()) {
+      chips += '<span class="bt-sum-chip pink">Price to follow</span>';
+    } else if (curQuote) {
       chips += '<span class="bt-sum-chip pink">By Quote</span>';
     } else {
       chips += '<span class="bt-sum-chip pink">' + fmt(curPerShirt) + '/shirt</span>'
@@ -605,9 +639,14 @@
       return;
     }
 
+    // Never send figures that were worked out for a different selection.
+    var priced = pricedKey === priceKey();
+    var noPrice = 'Price Per Shirt: (not loaded, please price this one)\n'
+      + 'Est. Total: (not loaded)\n';
+
     var summary;
     if (curMethod === 'embroidery') {
-      var embPrice = curQuote
+      var embPrice = !priced ? noPrice : curQuote
         ? 'Price Per Shirt: By Quote\nEst. Total: By Quote (orders of 84+)\n'
         : 'Price Per Shirt: ' + fmt(curPerShirt) + '\nEst. Total: ' + fmt(curTot)
           + (curDiscPct > 0 ? ' (' + curDiscPct + '% qty discount applied)' : '') + '\n';
@@ -620,9 +659,11 @@
       summary = 'Quantity: ' + curQ + ' pcs\n'
         + 'Garment: ' + gmtLabel() + '\n'
         + 'Locations: ' + curL + '\n'
-        + 'Price Per Shirt: ' + fmt(curPerShirt) + '\n'
-        + 'Est. Total: ' + fmt(curTot)
-        + (curDiscPct > 0 ? ' (' + curDiscPct + '% qty discount applied)' : '') + '\n'
+        + (priced
+          ? 'Price Per Shirt: ' + fmt(curPerShirt) + '\n'
+            + 'Est. Total: ' + fmt(curTot)
+            + (curDiscPct > 0 ? ' (' + curDiscPct + '% qty discount applied)' : '') + '\n'
+          : noPrice)
         + 'Message: ' + (g('btFMsg').value.trim() || '(none)');
     }
 
@@ -648,7 +689,10 @@
           g('btModalFooter').style.display = 'none';
           g('btModalSuccess').classList.add('show');
         } else {
-          alert('Something went wrong sending your request. Please try again, or call us directly.');
+          var code = res.body && res.body.code;
+          alert(code === 'missing_contact' || code === 'too_many'
+            ? res.body.message
+            : 'Something went wrong sending your request. Please try again, or call us directly.');
           btn.disabled = false;
           btn.textContent = 'Send My Quote Request \u2192';
         }
